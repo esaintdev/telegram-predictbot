@@ -1,0 +1,54 @@
+{% extends "master_base.html" %}
+
+{% block title %}Bulk Licensing{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p style="color: var(--success); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Supply Chain Management</p>
+        <h1>Bulk Activation Mint</h1>
+    </div>
+</div>
+
+<div class="glass-card" style="max-width: 600px; border-color: rgba(16, 185, 129, 0.2);">
+    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: var(--success);">
+        <svg class="icon"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        Generate Batch Licenses
+    </h3>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Rapidly provision high volumes of subscription keys for a specific SaaS tenant.</p>
+
+    <form action="/master/bulk_generate" method="post" style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div>
+            <label class="stat-label" style="display: block; margin-bottom: 0.75rem;">Target SaaS Tenant</label>
+            <select name="target_tenant" class="form-control" style="font-size: 1.1rem; height: 3.5rem;">
+                {% for lic in licenses %}
+                <option value="{{ lic.client_id }}">{{ lic.client_id }} ({{ lic.bot_nickname or 'Generic Bot' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div>
+                <label class="stat-label" style="display: block; margin-bottom: 0.75rem;">License Quantity</label>
+                <input type="number" name="count" value="50" class="form-control" style="font-size: 1.1rem; height: 3.5rem;" min="1" max="1000">
+            </div>
+            <div>
+                <label class="stat-label" style="display: block; margin-bottom: 0.75rem;">Key Duration (Days)</label>
+                <input type="number" name="duration" value="30" class="form-control" style="font-size: 1.1rem; height: 3.5rem;" min="1">
+            </div>
+        </div>
+
+        <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.1); border-radius: 12px; padding: 1.25rem; display: flex; align-items: flex-start; gap: 12px; margin-top: 1rem;">
+            <svg class="icon" style="color: var(--success); margin-top: 2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                Minting high volumes can take a few seconds. The new keys will appear in the respective Client's registry immediately.
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="background: var(--success); padding: 1.25rem; font-size: 1.1rem; margin-top: 1rem; box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);">
+            <svg class="icon"><path d="M12 5v14M5 12h14"/></svg>
+            Authorize & Mint Batch
+        </button>
+    </form>
+</div>
+{% endblock %}

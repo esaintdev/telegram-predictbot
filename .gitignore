@@ -1,0 +1,31 @@
+# Virtual Environment
+venv/
+env/
+.env
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases (Sensitive/Local State)
+bot_database.db
+instances.db
+*.db
+*.sqlite
+
+# Logs
+*.log
+nohup.out
+
+# macOS System Files
+.DS_Store
+
+# Temporary / Debug Files
+test_write.txt
+saas_debug.log
+bot_output.log
+bot_error.log
+admin_output.log
+admin_error.log

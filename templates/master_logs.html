@@ -1,0 +1,51 @@
+{% extends "master_base.html" %}
+
+{% block title %}System Logs{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p style="color: var(--text-muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Audit Trailing</p>
+        <h1>Global Operational Logs</h1>
+    </div>
+</div>
+
+<div class="glass-card" style="padding: 0; overflow: hidden;">
+    <div style="padding: 1.5rem; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+        <h3 style="font-size: 1.1rem; font-weight: 600;">Latest Network Activity</h3>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Real-time events across all SaaS Tiers</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="text-align: left; background: rgba(0,0,0,0.2);">
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;">Timestamp</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;">Tenant ID</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;">Chat ID</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase;">Command/Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.03);">
+                    <td style="padding: 1.25rem; font-family: monospace; color: var(--accent-master);">{{ log[2] }}</td>
+                    <td style="padding: 1.25rem;"><span class="badge" style="background: rgba(99, 102, 241, 0.1); color: var(--accent-master); border: 1px solid rgba(99, 102, 241, 0.2); padding: 4px 8px; border-radius: 6px; font-weight: 600; font-size: 0.8rem;">{{ log.tenant_id or 'SYSTEM' }}</span></td>
+                    <td style="padding: 1.25rem; font-family: monospace; color: var(--text-muted);">{{ log[0] }}</td>
+                    <td style="padding: 1.25rem; font-weight: 500;"><code>{{ log[1] }}</code></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" style="padding: 4rem; text-align: center; color: var(--text-muted);">
+                        No operational logs found in the current audit window.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    code { background: rgba(0,0,0,0.3); padding: 4px 8px; border-radius: 4px; font-family: monospace; color: var(--info); }
+</style>
+{% endblock %}

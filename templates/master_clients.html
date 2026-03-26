@@ -1,0 +1,260 @@
+{% extends "master_base.html" %}
+
+{% block title %}Managed Installations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p style="color: var(--accent-master); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">SaaS Administration</p>
+        <h1>Global Command</h1>
+    </div>
+    <button class="btn btn-primary" onclick="document.getElementById('addClientModal').style.display='flex'">
+        <svg class="icon" style="width: 18px; height: 18px;"><path d="M12 5v14M5 12h14"/></svg>
+        Register New Client
+    </button>
+</div>
+
+<div class="table-container" style="background: var(--card-bg); border-radius: 20px; border: 1px solid var(--card-border); overflow: hidden; margin-bottom: 2.5rem;">
+    <div style="padding: 1.5rem; border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+        <h3 style="font-size: 1.1rem; font-weight: 600;">Managed Installations</h3>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">{{ licenses|length }} Active Connections</span>
+    </div>
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border);">Identity / Origin</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border);">Bot Intel</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border);">Subscription</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border);">Status</th>
+                    <th style="padding: 1.25rem; color: var(--text-muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--card-border);">Operations</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for lic in licenses %}
+                <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.03);">
+                    <td style="padding: 1.25rem;">
+                        <div class="client-info" style="display: flex; flex-direction: column; gap: 4px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                {% if lic.logo_url %}
+                                <img src="{{ lic.logo_url }}" style="width: 24px; height: 24px; border-radius: 4px; object-fit: cover;">
+                                {% endif %}
+                                <span class="client-name" style="font-weight: 600; color: var(--text-main);">{{ lic.client_id }}</span>
+                            </div>
+                            <span class="client-domain" style="font-size: 0.8rem; color: var(--text-muted);">{{ lic.authorized_domain }}</span>
+                        </div>
+                    </td>
+                    <td style="padding: 1.25rem;">
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 600;">{{ lic.bot_nickname or 'Generic Predictor' }}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted); font-family: monospace;">{{ (lic.bot_token[:12] if lic.bot_token else '---') }}...</span>
+                        </div>
+                    </td>
+                    <td style="padding: 1.25rem;">
+                        <div style="display: flex; flex-direction: column; gap: 2px;">
+                            <span style="font-weight: 700; color: var(--success);">${{ lic.billing_amount or '0.00' }}</span>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Next: {{ lic.next_billing_date or lic.expiry_date }}</span>
+                        </div>
+                    </td>
+                    <td style="padding: 1.25rem;">
+                        {% if lic.is_active %}
+                        <span class="badge badge-active" style="padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--success); background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">Active</span>
+                        {% else %}
+                        <span class="badge badge-inactive" style="padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--danger); background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">Suspended</span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 1.25rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button class="btn btn-outline edit-btn" 
+                                    style="padding: 6px 12px; font-size: 0.75rem;"
+                                    data-cid="{{ lic.client_id }}"
+                                    data-domain="{{ lic.authorized_domain }}"
+                                    data-token="{{ lic.bot_token }}"
+                                    data-api="{{ lic.rapidapi_key }}"
+                                    data-nick="{{ lic.bot_nickname }}"
+                                    data-support="{{ lic.support_link }}"
+                                    data-billing="{{ lic.billing_amount }}"
+                                    data-expiry="{{ lic.expiry_date }}"
+                                    data-user="{{ lic.admin_username }}"
+                                    data-pass="{{ lic.admin_password }}"
+                                    data-logo="{{ lic.logo_url }}">
+                                <svg class="icon" style="width: 14px; height: 14px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                            <a href="/master/delete_license/{{ lic.client_id }}" class="btn btn-outline" 
+                               style="padding: 6px 12px; font-size: 0.75rem; color: var(--danger); border-color: rgba(239, 68, 68, 0.2);"
+                               onclick="return confirmDeletion(event, this.href, 'This will permanently delete the client and ALL associated data (users, keys, settings). Are you sure?')">
+                                <svg class="icon" style="width: 14px; height: 14px;"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modals from master.html relocated here -->
+<div id="addClientModal" class="modal-overlay">
+    <div class="modal-content glass-card" style="width: 100%; max-width: 800px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2rem;">
+            <h3>Register New SaaS Tenant</h3>
+            <button onclick="document.getElementById('addClientModal').style.display='none'" style="background:none; border:none; color:white; cursor:pointer;"><svg class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <form action="/master/update_license" method="post" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div>
+                <label class="stat-label">Client Unique ID</label>
+                <input type="text" name="client_id" class="form-control" placeholder="COMPANY_ABC" required>
+            </div>
+            <div>
+                <label class="stat-label">Production Domain</label>
+                <input type="text" name="authorized_domain" class="form-control" placeholder="bot.company.com" required>
+            </div>
+            <div style="grid-column: span 1;">
+                <label class="stat-label">Telegram Bot Token</label>
+                <input type="text" name="bot_token" class="form-control" placeholder="123456789:ABCDE...">
+            </div>
+            <div style="grid-column: span 1;">
+                <label class="stat-label">API-Football (RapidAPI) Key</label>
+                <input type="text" name="rapidapi_key" class="form-control" placeholder="x-rapidapi-key...">
+            </div>
+            <div>
+                <label class="stat-label">Admin Username</label>
+                <input type="text" name="admin_username" class="form-control" placeholder="admin" required>
+            </div>
+            <div>
+                <label class="stat-label">Admin Password</label>
+                <input type="text" name="admin_password" class="form-control" placeholder="secure_pass" required>
+            </div>
+            <div>
+                <label class="stat-label">Billing Amount ($)</label>
+                <input type="text" name="billing_amount" class="form-control" value="0.00">
+            </div>
+            <div>
+                <label class="stat-label">Expiry / Next Billing</label>
+                <input type="date" name="expiry_date" class="form-control" required>
+            </div>
+            <div style="grid-column: span 2;">
+                <label class="stat-label">Custom Logo URL (White-labeling)</label>
+                <input type="text" name="logo_url" class="form-control" placeholder="https://example.com/logo.png">
+            </div>
+            <div style="grid-column: span 2; display: flex; align-items: center; gap: 10px; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 12px; margin-bottom: 0.5rem;">
+                <input type="checkbox" name="is_active" id="a_active" checked style="width: 20px; height: 20px;">
+                <label for="a_active" style="margin: 0; font-weight: 600;">ACTIVE LICENSE (Enable bot immediately)</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="grid-column: span 2; padding: 1rem;">Provision Enterprise License</button>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="editClientModal" class="modal-overlay">
+    <div class="modal-content glass-card" style="width: 100%; max-width: 800px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 2.5rem;">
+            <h3>Modify Tenant Architecture</h3>
+            <button onclick="document.getElementById('editClientModal').style.display='none'" style="background:none; border:none; color:white; cursor:pointer;"><svg class="icon"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <form action="/master/update_license" method="post" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <input type="hidden" name="client_id" id="e_client_id">
+            <div>
+                <label class="stat-label">Authorized Domain</label>
+                <input type="text" name="authorized_domain" id="e_domain" class="form-control" required>
+            </div>
+            <div style="grid-column: span 1;">
+                <label class="stat-label">Telegram Bot Token</label>
+                <input type="text" name="bot_token" id="e_token" class="form-control">
+            </div>
+            <div style="grid-column: span 1;">
+                <label class="stat-label">RapidAPI Key</label>
+                <input type="text" name="rapidapi_key" id="e_api" class="form-control">
+            </div>
+            <div>
+                <label class="stat-label">Bot Nickname</label>
+                <input type="text" name="bot_nickname" id="e_nick" class="form-control">
+            </div>
+            <div>
+                <label class="stat-label">Support Help Link</label>
+                <input type="text" name="support_link" id="e_support" class="form-control">
+            </div>
+            <div>
+                <label class="stat-label">Monthly Billing ($)</label>
+                <input type="text" name="billing_amount" id="e_billing" class="form-control">
+            </div>
+            <div>
+                <label class="stat-label">License Expiry Date</label>
+                <input type="text" name="expiry_date" id="e_expiry" class="form-control" placeholder="YYYY-MM-DD HH:MM:SS">
+            </div>
+            <div>
+                <label class="stat-label">Admin Username</label>
+                <input type="text" name="admin_username" id="e_user" class="form-control" required>
+            </div>
+            <div>
+                <label class="stat-label">Admin Password</label>
+                <input type="text" name="admin_password" id="e_pass" class="form-control" required>
+            </div>
+            <div style="grid-column: span 2;">
+                <label class="stat-label">Logo URL</label>
+                <input type="text" name="logo_url" id="e_logo" class="form-control">
+            </div>
+            <div style="grid-column: span 2; display: flex; align-items: center; gap: 10px; padding: 1rem; background: rgba(255,255,255,0.03); border-radius: 12px;">
+                <input type="checkbox" name="is_active" id="e_active" value="1" checked style="width: 20px; height: 20px;">
+                <label for="e_active" style="margin: 0; font-weight: 600;">ACTIVE LICENSE</label>
+            </div>
+            <button type="submit" class="btn btn-primary" style="grid-column: span 2; padding: 1.25rem;">Commit Infrastructure Changes</button>
+        </form>
+    </div>
+</div>
+
+<!-- Custom Confirm Modal -->
+<div id="confirmModal" class="modal-overlay">
+    <div class="modal-card" style="background: var(--card-bg); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 0 40px rgba(239, 68, 68, 0.1);">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(239, 68, 68, 0.1); color: var(--danger); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; border: 1px solid rgba(239, 68, 68, 0.2);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 30px; height: 30px;"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <h3 style="color: var(--text-main); font-weight: 700; margin-bottom: 0.75rem;">Critical Authorization</h3>
+        <p id="confirmMessage" style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; margin-bottom: 2rem;">This action will permanently purge this record. This cannot be undone.</p>
+        <div style="display: flex; gap: 1rem;">
+            <button onclick="closeModal()" style="flex: 1; padding: 0.875rem; border-radius: 12px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border); color: var(--text-main); font-weight: 600; cursor: pointer;">Cancel</button>
+            <a id="confirmActionBtn" href="#" class="btn-primary" style="flex: 1; background: var(--danger); justify-content: center; text-decoration: none;">Permanently Delete</a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 2rem; }
+    .stat-label { color: var(--text-muted); font-size: 0.8rem; font-weight: 600; text-transform: uppercase; }
+</style>
+
+<script>
+    // Edit Modal Logic
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.getElementById('e_client_id').value = btn.dataset.cid;
+            document.getElementById('e_domain').value = btn.dataset.domain;
+            document.getElementById('e_token').value = btn.dataset.token;
+            document.getElementById('e_api').value = btn.dataset.api;
+            document.getElementById('e_nick').value = btn.dataset.nick;
+            document.getElementById('e_support').value = btn.dataset.support;
+            document.getElementById('e_billing').value = btn.dataset.billing;
+            document.getElementById('e_expiry').value = btn.dataset.expiry;
+            document.getElementById('e_user').value = btn.dataset.user;
+            document.getElementById('e_pass').value = btn.dataset.pass;
+            document.getElementById('e_logo').value = btn.dataset.logo;
+            document.getElementById('editClientModal').style.display = 'flex';
+        };
+    });
+
+    // Custom Modal Deletion Logic
+    function confirmDeletion(event, url, message) {
+        event.preventDefault();
+        document.getElementById('confirmMessage').innerText = message;
+        document.getElementById('confirmActionBtn').href = url;
+        document.getElementById('confirmModal').style.display = 'flex';
+        return false;
+    }
+
+    function closeModal() {
+        document.getElementById('confirmModal').style.display = 'none';
+    }
+</script>
+{% endblock %}

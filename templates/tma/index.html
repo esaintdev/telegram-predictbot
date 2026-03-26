@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Forebet Today - Mini App</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #030712;
+            --surface: #111827;
+            --accent: #3b82f6;
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        header {
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8) 0%, transparent 100%);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .logo { font-weight: 700; font-size: 1.2rem; color: var(--accent); }
+
+        .hero {
+            height: 220px;
+            margin: 0 15px 25px;
+            border-radius: 20px;
+            background: linear-gradient(45deg, #1e3a8a, #3b82f6);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&q=80&w=800') center/cover;
+            opacity: 0.3;
+        }
+
+        .hero-badge {
+            background: #ef4444;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            width: fit-content;
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin: 0 20px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Netflix-style Slider */
+        .slider-container {
+            padding-left: 15px;
+            overflow-x: auto;
+            display: flex;
+            gap: 12px;
+            padding-bottom: 20px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .slider-container::-webkit-scrollbar { display: none; }
+
+        .match-card {
+            min-width: 160px;
+            aspect-ratio: 2/3;
+            background: var(--surface);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 12px;
+            transition: transform 0.2s;
+            box-shadow: var(--card-shadow);
+        }
+
+        .match-card:active { transform: scale(0.95); }
+
+        .match-prob {
+            position: absolute;
+            top: 10px; right: 10px;
+            background: var(--accent);
+            padding: 3px 6px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .match-teams { font-size: 0.9rem; font-weight: 600; line-height: 1.2; }
+        .match-prediction { font-size: 0.75rem; color: var(--accent); margin-top: 5px; font-weight: 700; }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(17, 24, 39, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px 0;
+            border-top: 1px solid #1f2937;
+        }
+
+        .nav-icon { color: var(--text-secondary); font-size: 0.7rem; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .nav-icon.active { color: var(--accent); }
+
+        #shimmer {
+            display: none;
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(90deg, #111827 25%, #1f2937 50%, #111827 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .svg-icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2;
+            stroke: currentColor;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">FOREBET PRO</div>
+        <div id="user-info" style="font-size: 0.8rem; font-weight: 600;"></div>
+    </header>
+
+    <div class="hero">
+        <div class="hero-badge">Featured Prediction</div>
+        <h2 style="margin: 0; font-size: 1.5rem;">Arsenal vs Man City</h2>
+        <p style="margin: 5px 0 0; font-size: 0.9rem; color: #cbd5e1;">Predicting: Over 2.5 Goals (88%)</p>
+    </div>
+
+    <div class="section-title">
+        <span>Top Matches</span>
+        <span style="font-size: 0.7rem; color: var(--accent);">View All</span>
+    </div>
+
+    <div class="slider-container" id="match-container">
+        <!-- Matches will be injected here -->
+        <div class="match-card">
+            <div class="match-prob">85%</div>
+            <div class="match-teams">Liverpool<br>Vs Real Madrid</div>
+            <div class="match-prediction">Tip: Home Win</div>
+        </div>
+        <div class="match-card">
+            <div class="match-prob">91%</div>
+            <div class="match-teams">Chelsea<br>Vs AC Milan</div>
+            <div class="match-prediction">Tip: Over 1.5</div>
+        </div>
+        <div class="match-card">
+            <div class="match-prob">78%</div>
+            <div class="match-teams">Barcelona<br>Vs Bayern</div>
+            <div class="match-prediction">Tip: 1X</div>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <span>Premium Leagues</span>
+    </div>
+
+    <div class="slider-container" style="padding-bottom: 100px;">
+        <div style="min-width: 120px; padding: 20px; background: #1f2937; border-radius: 15px; text-align: center;">
+            <div style="font-weight: 700;">EPL</div>
+        </div>
+        <div style="min-width: 120px; padding: 20px; background: #1f2937; border-radius: 15px; text-align: center;">
+            <div style="font-weight: 700;">La Liga</div>
+        </div>
+        <div style="min-width: 120px; padding: 20px; background: #1f2937; border-radius: 15px; text-align: center;">
+            <div style="font-weight: 700;">UCL</div>
+        </div>
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-icon active">
+            <svg class="svg-icon"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Home
+        </div>
+        <div class="nav-icon">
+            <svg class="svg-icon"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            Analytics
+        </div>
+        <div class="nav-icon">
+            <svg class="svg-icon"><rect width="20" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>
+            Premium
+        </div>
+        <div class="nav-icon">
+            <svg class="svg-icon"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Account
+        </div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.ready();
+
+        if (tg.initDataUnsafe.user) {
+            document.getElementById('user-info').innerText = 'Hi, ' + tg.initDataUnsafe.user.first_name;
+        }
+
+        async function fetchMatches() {
+            try {
+                const response = await fetch('/api/tma/matches');
+                const data = await response.json();
+                if (data.status === "success") renderMatches(data.matches);
+            } catch (err) {
+                console.error("API Error:", err);
+            }
+        }
+
+        function renderMatches(matches) {
+            const container = document.getElementById('match-container');
+            if (matches.length === 0) return;
+            
+            container.innerHTML = '';
+            matches.forEach(m => {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.innerHTML = `
+                    <div class="match-prob">${m.probability || '85%'}</div>
+                    <div class="match-teams">${m.home}<br>Vs ${m.away}</div>
+                    <div class="match-prediction">Tip: ${m.prediction}</div>
+                `;
+                card.onclick = () => {
+                   tg.showPopup({ title: m.home + ' vs ' + m.away, message: 'Prediction: ' + m.prediction + '\nConfidence: ' + (m.probability || '85%') });
+                };
+                container.appendChild(card);
+            });
+        }
+
+        fetchMatches();
+    </script>
+</body>
+</html>

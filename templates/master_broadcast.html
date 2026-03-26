@@ -1,0 +1,50 @@
+{% extends "master_base.html" %}
+
+{% block title %}Global Dispatch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p style="color: var(--info); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.1em; margin-bottom: 0.5rem;">Network Communication</p>
+        <h1>Global System Broadcast</h1>
+    </div>
+</div>
+
+<div class="glass-card" style="max-width: 800px; border-color: rgba(59, 130, 246, 0.2);">
+    <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px; color: var(--info);">
+        <svg class="icon"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        Dispatch Announcement
+    </h3>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">This message will be sent to <strong>EVERY</strong> active user across <strong>ALL</strong> connected tenant bots simultaneously.</p>
+
+    <form action="/master/broadcast" method="post">
+        <label class="stat-label" style="display: block; margin-bottom: 0.75rem;">Announcement Content (Markdown Supported)</label>
+        <textarea name="broadcast_msg" class="form-control" placeholder="Type your platform-wide announcement here...&#10;&#10;e.g., 🚨 Scheduled Maintenance! The system will be undergoing upgrades tonight at 02:00 UTC." style="min-height: 250px; line-height: 1.6; font-size: 1.1rem; padding: 1.5rem;"></textarea>
+        
+        <div style="display: flex; align-items: center; gap: 15px; padding: 1rem; background: rgba(59, 130, 246, 0.05); border-radius: 12px; margin-bottom: 2rem; border: 1px solid rgba(59, 130, 246, 0.1);">
+            <svg class="icon" style="color: var(--info);"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">This action is processed in the background. Large distributions may take a few minutes to complete.</p>
+        </div>
+
+        <div style="text-align: right;">
+            <button type="submit" class="btn btn-primary" style="background: var(--info); padding: 1.25rem 2.5rem; font-size: 1.1rem; box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);" onclick="return confirm('CRITICAL AUTHORIZATION: Confirm Global Dispatch to ALL tenants?')">
+                <svg class="icon"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                Deploy Platform-Wide Message
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="glass-card" style="margin-top: 2rem; max-width: 800px; background: rgba(255, 255, 255, 0.02);">
+    <h3 style="font-size: 1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+        <svg class="icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Broadcast Best Practices
+    </h3>
+    <ul style="color: var(--text-muted); font-size: 0.9rem; margin-left: 1.5rem; display: flex; flex-direction: column; gap: 8px;">
+        <li>Use emojis strategically for visual impact (🚨, 📢, ✨).</li>
+        <li>Keep critical announcements concise and actionable.</li>
+        <li>Double-check links before dispatching to thousands of users.</li>
+        <li>Avoid frequent global broadcasts to minimize user fatigue.</li>
+    </ul>
+</div>
+{% endblock %}
